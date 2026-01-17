@@ -156,14 +156,15 @@ def format_photo_results(photos: List[osxphotos.PhotoInfo], title: str, limit: i
 
 
 @mcp.tool()
-def location_search(location: str) -> str:
+def location_search(location: str, newest_first: bool = False) -> str:
     """Find photos from specific locations.
 
     Args:
         location: Location name to search for (e.g., "Shenzhen", "Berlin", "New York")
+        newest_first: If True, return most recent photos first. Default is False (oldest first).
     """
     try:
-        logger.info(f"Location search for: {location}")
+        logger.info(f"Location search for: {location}, newest_first={newest_first}")
         location_lower = location.lower()
         photos = photos_loader.db.photos()
 
@@ -174,7 +175,7 @@ def location_search(location: str) -> str:
         ]
 
         if matching_photos:
-            matching_photos.sort(key=lambda x: x.date if x.date else datetime.min)
+            matching_photos.sort(key=lambda x: x.date if x.date else datetime.min, reverse=newest_first)
 
             total = len(matching_photos)
             display_photos = matching_photos[:50]
